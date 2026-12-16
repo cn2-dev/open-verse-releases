@@ -106,11 +106,35 @@ jobs:
           if-no-files-found: error
           retention-days: 5
 
+      # The release tooling lives in this (public) repository, so the CI and a
+      # maintainer publishing from a shell run through exactly the same code.
+      - uses: actions/checkout@v4
+        if: inputs.publish
+        with:
+          repository: cn2-dev/open-verse-releases
+          ref: main
+          path: release-tooling
+
       - name: Publish the AppImage to the release
         if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: cn2-dev/open-verse-releases
+          TAG: v2.0.2
         run: |
           set -euo pipefail
-          gh release upload v2.0.2 apps/desktop/release/OPEN-VERSE-2.0.2.AppImage \
-            --clobber --repo cn2-dev/open-verse-releases
+          # The publisher only uploads a binary whose filename carries the
+          # release's version, and it only uploads SHA256SUMS.txt and
+          # latest.json when the staging directory holds an artifact for
+          # every platform. This build produced the Linux one alone, so the
+          # Linux updater feed is refreshed here and the release-wide
+          # checksum file and manifest are left to the full publish.
+          mkdir -p dist
+          cp apps/desktop/release/OPEN-VERSE-2.0.2.AppImage dist/
+          cd dist
+          node ../release-tooling/.github/scripts/generate-checksums.mjs .
+          node ../release-tooling/.github/scripts/generate-update-feeds.mjs .
+          node ../release-tooling/.github/scripts/generate-release-manifest.mjs .
+          cd ..
+          TAG="$TAG" DIST=dist REPO="$REPO" \
+            bash release-tooling/.github/scripts/publish-release.sh
