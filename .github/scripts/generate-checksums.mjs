@@ -31,11 +31,13 @@ function artifactVersion(file) {
 // fall back to the 2.0.0 build when this release does not ship a new binary
 // for that platform, so the checksum file always describes the bytes the
 // download card links to.
+//
+// Android is not a shipped platform (the Mobile Companion stays "Coming via
+// In-App QR Scanner"), so there is no APK line here.
 const platforms = [
-  ['OPEN-VERSE-2.0.2-win64-setup.exe'],
-  ['OPEN-VERSE-2.0.2-arm64.zip', 'OPEN-VERSE-2.0.2-arm64.dmg', 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
-  ['OPEN-VERSE-2.0.2.AppImage', 'OPEN-VERSE-2.0.0.AppImage'],
-  ['OPEN-VERSE-2.0.2.apk']
+  ['OPEN-VERSE-2.0.3-win64-setup.exe'],
+  ['OPEN-VERSE-2.0.3-arm64.zip', 'OPEN-VERSE-2.0.3-arm64.dmg', 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
+  ['OPEN-VERSE-2.0.3.AppImage', 'OPEN-VERSE-2.0.0.AppImage']
 ]
 
 const selected = []

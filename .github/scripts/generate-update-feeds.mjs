@@ -37,7 +37,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const VERSION = '2.0.2'
+const VERSION = '2.0.3'
 const CHANNEL = 'stable'
 // electron-updater's default channel name. A client that does not pin one
 // asks for `latest.yml`; publishing it costs one file per platform.

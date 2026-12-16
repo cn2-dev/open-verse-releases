@@ -19,18 +19,24 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const VERSION = '2.0.2'
+const VERSION = '2.0.3'
 const RELEASE_DOWNLOAD_BASE = 'https://github.com/cn2-dev/open-verse-releases/releases/download'
 const RELEASE_NOTES =
-  'CN2 Infinity Visual Overhaul\n\n' +
-  '- Live animated CN2 Infinity splash screen with particle system\n' +
-  '- One-time welcome screen with provider configuration (API key/Ollama/custom)\n' +
-  '- TASKS terminology across all 9 locales (Chats → TASKS)\n' +
-  '- Feather/wing icons replaced by infinity emblem in sidebar, splash, and workspace\n' +
-  '- Landing dashboard: animated infinity hero, capability cards, telemetry strip, ACTIVE TASKS section\n' +
-  '- Window default size: 1440×900 (wide layout)\n' +
-  '- Version bump to 2.0.2\n\n' +
-  'Windows, macOS and Linux all ship v2.0.2.\n' +
+  'OPEN-VERSE Brand Splash, Google Sign-In & Windows Boot Fix\n\n' +
+  '- The real OPEN-VERSE brand artwork now opens the app: the welcome splash is the shipped\n' +
+  '  WELCOME TO OPEN-VERSE / THINK - SEARCH - EXECUTE emblem, centered on a deep midnight-navy\n' +
+  '  field with a quiet gateway status line (the drawn cyan-purple infinity emblem is gone)\n' +
+  '- A first run opens through the artwork and asks you to sign in with your own Google account\n' +
+  '  (OAuth 2.0 desktop client, PKCE, your real browser). The TASKS workspace stays out of reach\n' +
+  '  until the sign-in completes; a returning launch skips the gate and goes straight to TASKS\n' +
+  '- The boot splash can no longer lock the app: after 12 seconds the workspace opens and a\n' +
+  '  status banner says the gateway is still coming, with a retry\n' +
+  '- Windows boot fix: the local gateway is asked for a cold-start budget that fits the app\'s\n' +
+  '  own boot wait, so a slow start (plugin install, warmup, MCP reconcile) is no longer\n' +
+  '  reported as a failed gateway and the splash no longer freezes on it\n' +
+  '- Windows auto-update now installs silently\n' +
+  '- Version bump to 2.0.3\n\n' +
+  'Windows, macOS and Linux all ship v2.0.3.\n' +
   'SHA256: see SHA256SUMS.txt'
 
 const dir = process.argv[2] || process.cwd()
@@ -54,23 +60,17 @@ function artifactVersion(file) {
   return match ? match[1] : null
 }
 
-// The candidates are ordered newest-first: the first one that is actually
+// The assets of each platform, newest first: the first one that is actually
 // present in the staging directory wins. A platform with no build for this
 // version keeps its previous build, and the manifest names that build's
 // release directory instead of this one's.
+//
+// Android is NOT one of them: the Mobile Companion is not shipped (it stays
+// "Coming via In-App QR Scanner"), so the manifest has no android key at all.
 const assets = {
   windows: [`OPEN-VERSE-${VERSION}-win64-setup.exe`],
   macos: [`OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.dmg'],
   linux: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage']
-}
-
-// The Android updater only prompts when platforms.android carries a URL, so
-// the key is emitted ONLY when this release actually ships an APK — a key
-// pointing at a missing asset would make every installed app prompt for a
-// download that 404s.
-const apk = `OPEN-VERSE-${VERSION}.apk`
-if (fs.existsSync(path.join(dir, apk))) {
-  assets.android = [apk]
 }
 
 const platforms = {}
