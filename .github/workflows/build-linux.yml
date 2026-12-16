@@ -24,6 +24,11 @@ permissions:
   contents: write
 
 env:
+  # The shipped product. The bundled variant carries the self-contained agent
+  # payload inside the installer — without it electron-builder omits the
+  # payload's extraResources entirely and ships a 138 MB AppImage with no
+  # agent in it.
+  HERMES_DESKTOP_VARIANT: bundled
   # The release payload leaves the GPU llama.cpp builds and the offline uv
   # cache out and keeps everything the app boots with, which keeps the
   # installer under GitHub's 2 GiB release asset limit.
@@ -82,7 +87,15 @@ jobs:
         run: |
           ls -la release/
           test -f release/OPEN-VERSE-2.0.2.AppImage
+          # The payload must be INSIDE the AppImage, not just staged next to it.
           test -d release/linux-unpacked/resources/agent-payload
+          du -sh release/linux-unpacked/resources/agent-payload
+          # The installer carries the whole payload, so it cannot be the bare
+          # ~138 MB shell that ships without one.
+          SIZE=$(stat -c %s release/OPEN-VERSE-2.0.2.AppImage)
+          echo "AppImage bytes: $SIZE"
+          test "$SIZE" -gt 500000000
+          test "$SIZE" -lt 2000000000
           sha256sum release/OPEN-VERSE-2.0.2.AppImage
 
       - name: Upload the AppImage
