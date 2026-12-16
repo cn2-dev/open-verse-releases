@@ -34,8 +34,15 @@ TAG="${TAG:?TAG is required, e.g. v2.0.3}"
 DIST="${DIST:-dist}"
 # Releases whose clients baked a version-pinned feed URL. Each of them needs
 # its own feed files refreshed, because a client pinned to release N can only
-# ever read release N's directory.
-PINNED_TAGS="${PINNED_TAGS:-v2.0.0 v2.0.1}"
+# ever read release N's directory. By default that is EVERY release: an
+# install that predates the version-independent feed base can only be saved
+# by refreshing the feeds inside its own release directory, and which
+# releases those are changes with every release. Set PINNED_TAGS to narrow
+# it down.
+if [ -z "${PINNED_TAGS+set}" ]; then
+  PINNED_TAGS="$(gh release list --repo "$REPO" --limit 100 --json tagName --jq '.[].tagName' \
+    | grep -v "^${TAG}\$" | tr '\n' ' ')"
+fi
 
 # Where this script lives. Resolved BEFORE the staging directory is entered,
 # so the completeness check is found next to this script and not inside the
