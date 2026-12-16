@@ -116,7 +116,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: macos-installer
-          path: apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg
+          path: |
+            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg
+            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg.blockmap
           if-no-files-found: error
           retention-days: 5
 
@@ -124,7 +126,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: macos-zip
-          path: apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip
+          path: |
+            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip
+            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip.blockmap
           if-no-files-found: error
           retention-days: 5
 
@@ -154,6 +158,8 @@ jobs:
           mkdir -p dist
           cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg dist/
           cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip dist/
+          cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg.blockmap dist/ 2>/dev/null || true
+          cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip.blockmap dist/ 2>/dev/null || true
           cd dist
           node ../release-tooling/.github/scripts/generate-checksums.mjs .
           node ../release-tooling/.github/scripts/generate-update-feeds.mjs .
