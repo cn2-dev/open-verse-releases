@@ -75,21 +75,18 @@ done
 # A build that only produced SOME of the platforms (the public Linux CI
 # builds the AppImage alone) would generate a partial pair, and uploading
 # that would erase the other platforms' entries from a manifest that was
-# complete. So they are only uploaded from a staging directory that carries
-# every platform's artifact; the per-platform feeds are uploaded either way,
+# complete. So they are only uploaded when the generated files really do
+# describe every platform; the per-platform feeds are uploaded either way,
 # because each one only describes its own platform.
-complete=1
-ls *-win64-setup.exe > /dev/null 2>&1 || complete=0
-ls *-arm64.dmg > /dev/null 2>&1 || complete=0
-ls *.AppImage > /dev/null 2>&1 || complete=0
-if [ "$complete" = 1 ]; then
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if node "$SCRIPT_DIR/check-release-complete.mjs" .; then
   for f in SHA256SUMS.txt latest.json; do
     [ -f "$f" ] || continue
     echo "Uploading $f"
     gh release upload "$TAG" "$f" --clobber --repo "$REPO"
   done
 else
-  echo "::warning::the staging directory has no artifact for every platform - skipping SHA256SUMS.txt and latest.json (they would describe a partial release)"
+  echo "::warning::the generated manifest/checksums do not describe every platform - skipping SHA256SUMS.txt and latest.json (they would describe a partial release)"
 fi
 for f in stable.yml stable-mac.yml stable-linux.yml latest.yml latest-mac.yml latest-linux.yml; do
   [ -f "$f" ] || continue
