@@ -37,6 +37,11 @@ DIST="${DIST:-dist}"
 # ever read release N's directory.
 PINNED_TAGS="${PINNED_TAGS:-v2.0.0 v2.0.1}"
 
+# Where this script lives. Resolved BEFORE the staging directory is entered,
+# so the completeness check is found next to this script and not inside the
+# staging directory.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 cd "$DIST"
 
 echo "== Publishing $TAG to $REPO from $(pwd) =="
@@ -78,7 +83,6 @@ done
 # complete. So they are only uploaded when the generated files really do
 # describe every platform; the per-platform feeds are uploaded either way,
 # because each one only describes its own platform.
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if node "$SCRIPT_DIR/check-release-complete.mjs" .; then
   for f in SHA256SUMS.txt latest.json; do
     [ -f "$f" ] || continue
