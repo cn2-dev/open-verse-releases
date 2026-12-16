@@ -1,0 +1,23 @@
+name: macOS Runner Probe 4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+          - runner: macos-13
+          - runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - name: Report
+        run: |
+          echo "PROBE_OK ${{ matrix.runner }} $(uname -m) $(sw_vers -productVersion 2>/dev/null || echo unknown)"
