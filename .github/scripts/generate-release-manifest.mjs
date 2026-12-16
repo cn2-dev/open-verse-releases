@@ -30,7 +30,7 @@ const RELEASE_NOTES =
   '- Landing dashboard: animated infinity hero, capability cards, telemetry strip, ACTIVE TASKS section\n' +
   '- Window default size: 1440×900 (wide layout)\n' +
   '- Version bump to 2.0.2\n\n' +
-  'Windows and Linux ship v2.0.2. The macOS build remains at v2.0.0 — no macOS build runner was available for this release.\n' +
+  'Windows, macOS and Linux all ship v2.0.2.\n' +
   'SHA256: see SHA256SUMS.txt'
 
 const dir = process.argv[2] || process.cwd()
