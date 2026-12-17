@@ -68,10 +68,10 @@ shopt -s nullglob
 # match its name. A binary joins this release only when its filename carries
 # this release's version.
 #
-# There is no *.apk: Android is not a shipped platform (the Mobile Companion
-# stays "Coming via In-App QR Scanner").
+# There is no APK for the desktop builds, but the Android companion ships one
+# and it belongs to this release when its filename carries the version.
 VERSION="${TAG#v}"
-for f in *.exe *.dmg *.zip *.AppImage *.blockmap; do
+for f in *.exe *.dmg *.zip *.AppImage *.apk *.blockmap; do
   [ -f "$f" ] || continue
   case "$f" in
     OPEN-VERSE-*)

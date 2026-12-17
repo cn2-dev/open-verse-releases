@@ -74,12 +74,14 @@ function artifactVersion(file) {
 // version keeps its previous build, and the manifest names that build's
 // release directory instead of this one's.
 //
-// Android is NOT one of them: the Mobile Companion is not shipped (it stays
-// "Coming via In-App QR Scanner"), so the manifest has no android key at all.
+// The Android companion ships as an APK and is listed like any other
+// platform: the site's download card links to the asset this manifest names,
+// so the manifest and the release have to agree on it.
 const assets = {
   windows: [`OPEN-VERSE-${VERSION}-win64-setup.exe`],
   macos: [`OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.dmg'],
-  linux: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage']
+  linux: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage'],
+  android: [`OPEN-VERSE-${VERSION}.apk`]
 }
 
 const platforms = {}

@@ -41,12 +41,14 @@ function artifactVersion(file) {
 // for that platform, so the checksum file always describes the bytes the
 // download card links to.
 //
-// Android is not a shipped platform (the Mobile Companion stays "Coming via
-// In-App QR Scanner"), so there is no APK line here.
+// The Android companion ships as an APK and is listed like any other
+// platform: the download card links to these exact bytes, so their checksum
+// has to be in this file.
 const platforms = [
   [`OPEN-VERSE-${VERSION}-win64-setup.exe`],
   [`OPEN-VERSE-${VERSION}-arm64.zip`, `OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
-  [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage']
+  [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage'],
+  [`OPEN-VERSE-${VERSION}.apk`]
 ]
 
 const selected = []
