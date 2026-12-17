@@ -38,6 +38,8 @@ const RELEASE_NOTES =
   '  until the sign-in completes; a returning launch skips the gate and goes straight to TASKS\n' +
   '- The boot splash can no longer lock the app: after 12 seconds the workspace opens and a\n' +
   '  status banner says the gateway is still coming, with a retry\n' +
+  '- The returning launch names what it starts: the loading screen reads\n' +
+  '  INITIALIZING HERMES AGENT... while it brings up the gateway and your workspace\n' +
   '- Windows boot fix: the local gateway is asked for a cold-start budget that fits the app\'s\n' +
   '  own boot wait, so a slow start (plugin install, warmup, MCP reconcile) is no longer\n' +
   '  reported as a failed gateway and the splash no longer freezes on it\n' +
