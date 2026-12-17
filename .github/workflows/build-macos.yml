@@ -18,7 +18,7 @@ on:
         required: false
         default: 'open-verse/v2.0.0'
       publish:
-        description: 'Upload the .dmg and .zip to the v2.0.2 release'
+        description: 'Upload the .dmg and .zip to the release they name'
         type: boolean
         required: false
         default: false
@@ -88,21 +88,25 @@ jobs:
         working-directory: apps/desktop
         run: |
           ls -la release/
-          test -f release/OPEN-VERSE-2.0.2-arm64.dmg
-          test -f release/OPEN-VERSE-2.0.2-arm64.zip
+          # The artifact's NAME carries the version (it comes from the app's
+          # package.json), so this step never has to be edited for a release.
+          DMG=$(ls release/OPEN-VERSE-*-arm64.dmg | head -n 1)
+          ZIP=$(ls release/OPEN-VERSE-*-arm64.zip | head -n 1)
+          test -f "$DMG"
+          test -f "$ZIP"
           # The payload must be INSIDE the app bundle, not just staged next
           # to it.
           test -d release/mac-arm64/OPEN-VERSE.app/Contents/Resources/agent-payload
           du -sh release/mac-arm64/OPEN-VERSE.app/Contents/Resources/agent-payload
           # The installer carries the whole payload, so it cannot be the bare
           # shell that ships without one.
-          for f in release/OPEN-VERSE-2.0.2-arm64.dmg release/OPEN-VERSE-2.0.2-arm64.zip; do
+          for f in "$DMG" "$ZIP"; do
             SIZE=$(stat -f %z "$f")
             echo "$f bytes: $SIZE"
             test "$SIZE" -gt 500000000
             test "$SIZE" -lt 2000000000
           done
-          shasum -a 256 release/OPEN-VERSE-2.0.2-arm64.dmg release/OPEN-VERSE-2.0.2-arm64.zip
+          shasum -a 256 "$DMG" "$ZIP"
 
       # The installer carries its own copy of the payload, so the staged one
       # is build output the runner can give back. The unpacked tree is a
@@ -117,8 +121,8 @@ jobs:
         with:
           name: macos-installer
           path: |
-            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg
-            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg.blockmap
+            apps/desktop/release/OPEN-VERSE-*-arm64.dmg
+            apps/desktop/release/OPEN-VERSE-*-arm64.dmg.blockmap
           if-no-files-found: error
           retention-days: 5
 
@@ -127,8 +131,8 @@ jobs:
         with:
           name: macos-zip
           path: |
-            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip
-            apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip.blockmap
+            apps/desktop/release/OPEN-VERSE-*-arm64.zip
+            apps/desktop/release/OPEN-VERSE-*-arm64.zip.blockmap
           if-no-files-found: error
           retention-days: 5
 
@@ -146,7 +150,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: cn2-dev/open-verse-releases
-          TAG: v2.0.2
         run: |
           set -euo pipefail
           # The publisher only uploads a binary whose filename carries the
@@ -156,11 +159,18 @@ jobs:
           # macOS updater feed is refreshed here and the release-wide
           # checksum file and manifest are left to the full publish.
           mkdir -p dist
-          cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg dist/
-          cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip dist/
-          cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.dmg.blockmap dist/ 2>/dev/null || true
-          cp apps/desktop/release/OPEN-VERSE-2.0.2-arm64.zip.blockmap dist/ 2>/dev/null || true
+          cp apps/desktop/release/OPEN-VERSE-*-arm64.dmg dist/
+          cp apps/desktop/release/OPEN-VERSE-*-arm64.zip dist/
+          cp apps/desktop/release/OPEN-VERSE-*-arm64.dmg.blockmap dist/ 2>/dev/null || true
+          cp apps/desktop/release/OPEN-VERSE-*-arm64.zip.blockmap dist/ 2>/dev/null || true
           cd dist
+          # The release this build belongs to is the one the ARTIFACT names:
+          # the version comes from the app's package.json, not from a constant
+          # in this workflow, so a new version never needs this file edited.
+          VERSION=$(basename "$(ls OPEN-VERSE-*-arm64.dmg | head -n 1)" | sed -E 's/^OPEN-VERSE-(.*)-arm64\.dmg$/\1/')
+          TAG="v$VERSION"
+          echo "Publishing to $TAG"
+          export RELEASE_VERSION="$VERSION"
           node ../release-tooling/.github/scripts/generate-checksums.mjs .
           node ../release-tooling/.github/scripts/generate-update-feeds.mjs .
           node ../release-tooling/.github/scripts/generate-release-manifest.mjs .

@@ -15,6 +15,15 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
+/**
+ * The release this tooling publishes.
+ *
+ * The default is the version this repository was cut for; `RELEASE_VERSION`
+ * overrides it, which is what lets the CI publish the artifact it actually
+ * built without this file being edited for every release.
+ */
+const VERSION = process.env.RELEASE_VERSION || '2.0.3'
+
 const dir = process.argv[2] || process.cwd()
 
 /**
@@ -35,9 +44,9 @@ function artifactVersion(file) {
 // Android is not a shipped platform (the Mobile Companion stays "Coming via
 // In-App QR Scanner"), so there is no APK line here.
 const platforms = [
-  ['OPEN-VERSE-2.0.3-win64-setup.exe'],
-  ['OPEN-VERSE-2.0.3-arm64.zip', 'OPEN-VERSE-2.0.3-arm64.dmg', 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
-  ['OPEN-VERSE-2.0.3.AppImage', 'OPEN-VERSE-2.0.0.AppImage']
+  [`OPEN-VERSE-${VERSION}-win64-setup.exe`],
+  [`OPEN-VERSE-${VERSION}-arm64.zip`, `OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
+  [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage']
 ]
 
 const selected = []

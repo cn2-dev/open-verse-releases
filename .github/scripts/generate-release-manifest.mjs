@@ -19,7 +19,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const VERSION = '2.0.3'
+/**
+ * The release this tooling publishes.
+ *
+ * The default is the version this repository was cut for; `RELEASE_VERSION`
+ * overrides it, which is what lets the CI publish the artifact it actually
+ * built without this file being edited for every release.
+ */
+const VERSION = process.env.RELEASE_VERSION || '2.0.3'
 const RELEASE_DOWNLOAD_BASE = 'https://github.com/cn2-dev/open-verse-releases/releases/download'
 const RELEASE_NOTES =
   'OPEN-VERSE Brand Splash, Google Sign-In & Windows Boot Fix\n\n' +
@@ -35,8 +42,8 @@ const RELEASE_NOTES =
   '  own boot wait, so a slow start (plugin install, warmup, MCP reconcile) is no longer\n' +
   '  reported as a failed gateway and the splash no longer freezes on it\n' +
   '- Windows auto-update now installs silently\n' +
-  '- Version bump to 2.0.3\n\n' +
-  'Windows, macOS and Linux all ship v2.0.3.\n' +
+  `- Version bump to ${VERSION}\n\n` +
+  `Windows, macOS and Linux all ship v${VERSION}.\n` +
   'SHA256: see SHA256SUMS.txt'
 
 const dir = process.argv[2] || process.cwd()

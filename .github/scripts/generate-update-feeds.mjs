@@ -37,7 +37,14 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const VERSION = '2.0.3'
+/**
+ * The release this tooling publishes.
+ *
+ * The default is the version this repository was cut for; `RELEASE_VERSION`
+ * overrides it, which is what lets the CI publish the artifact it actually
+ * built without this file being edited for every release.
+ */
+const VERSION = process.env.RELEASE_VERSION || '2.0.3'
 const CHANNEL = 'stable'
 // electron-updater's default channel name. A client that does not pin one
 // asks for `latest.yml`; publishing it costs one file per platform.

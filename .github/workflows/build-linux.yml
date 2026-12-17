@@ -15,7 +15,7 @@ on:
         required: false
         default: 'open-verse/v2.0.0'
       publish:
-        description: 'Upload the AppImage to the v2.0.2 release'
+        description: 'Upload the AppImage to the release it names'
         type: boolean
         required: false
         default: false
@@ -86,17 +86,20 @@ jobs:
         working-directory: apps/desktop
         run: |
           ls -la release/
-          test -f release/OPEN-VERSE-2.0.2.AppImage
+          # The artifact's NAME carries the version (it comes from the app's
+          # package.json), so this step never has to be edited for a release.
+          APPIMAGE=$(ls release/OPEN-VERSE-*.AppImage | head -n 1)
+          test -f "$APPIMAGE"
           # The payload must be INSIDE the AppImage, not just staged next to it.
           test -d release/linux-unpacked/resources/agent-payload
           du -sh release/linux-unpacked/resources/agent-payload
           # The installer carries the whole payload, so it cannot be the bare
           # ~138 MB shell that ships without one.
-          SIZE=$(stat -c %s release/OPEN-VERSE-2.0.2.AppImage)
+          SIZE=$(stat -c %s "$APPIMAGE")
           echo "AppImage bytes: $SIZE"
           test "$SIZE" -gt 500000000
           test "$SIZE" -lt 2000000000
-          sha256sum release/OPEN-VERSE-2.0.2.AppImage
+          sha256sum "$APPIMAGE"
 
       - name: Upload the AppImage
         uses: actions/upload-artifact@v4
@@ -120,7 +123,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: cn2-dev/open-verse-releases
-          TAG: v2.0.2
         run: |
           set -euo pipefail
           # The publisher only uploads a binary whose filename carries the
@@ -130,8 +132,15 @@ jobs:
           # Linux updater feed is refreshed here and the release-wide
           # checksum file and manifest are left to the full publish.
           mkdir -p dist
-          cp apps/desktop/release/OPEN-VERSE-2.0.2.AppImage dist/
+          cp apps/desktop/release/OPEN-VERSE-*.AppImage dist/
           cd dist
+          # The release this build belongs to is the one the ARTIFACT names:
+          # the version comes from the app's package.json, not from a constant
+          # in this workflow, so a new version never needs this file edited.
+          VERSION=$(basename "$(ls OPEN-VERSE-*.AppImage | head -n 1)" | sed -E 's/^OPEN-VERSE-(.*)\.AppImage$/\1/')
+          TAG="v$VERSION"
+          echo "Publishing to $TAG"
+          export RELEASE_VERSION="$VERSION"
           node ../release-tooling/.github/scripts/generate-checksums.mjs .
           node ../release-tooling/.github/scripts/generate-update-feeds.mjs .
           node ../release-tooling/.github/scripts/generate-release-manifest.mjs .
