@@ -22,7 +22,7 @@ import path from 'node:path'
  * overrides it, which is what lets the CI publish the artifact it actually
  * built without this file being edited for every release.
  */
-const VERSION = process.env.RELEASE_VERSION || '2.0.3'
+const VERSION = process.env.RELEASE_VERSION || '2.0.4'
 
 const dir = process.argv[2] || process.cwd()
 
@@ -36,19 +36,19 @@ function artifactVersion(file) {
   return match ? match[1] : null
 }
 
-// The artifacts of each platform, newest first. The macOS and Linux entries
-// fall back to the 2.0.0 build when this release does not ship a new binary
-// for that platform, so the checksum file always describes the bytes the
-// download card links to.
+// The artifacts of each platform, newest first. A platform this release does
+// not rebuild falls back to its last published build (the 2.0.3 macOS, Linux
+// and Android artifacts here), so the checksum file always describes the bytes
+// the download card links to.
 //
 // The Android companion ships as an APK and is listed like any other
 // platform: the download card links to these exact bytes, so their checksum
 // has to be in this file.
 const platforms = [
   [`OPEN-VERSE-${VERSION}-win64-setup.exe`],
-  [`OPEN-VERSE-${VERSION}-arm64.zip`, `OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
-  [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage'],
-  [`OPEN-VERSE-${VERSION}.apk`]
+  [`OPEN-VERSE-${VERSION}-arm64.zip`, `OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.3-arm64.zip', 'OPEN-VERSE-2.0.3-arm64.dmg', 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'],
+  [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.3.AppImage', 'OPEN-VERSE-2.0.0.AppImage'],
+  [`OPEN-VERSE-${VERSION}.apk`, 'OPEN-VERSE-2.0.3.apk']
 ]
 
 const selected = []

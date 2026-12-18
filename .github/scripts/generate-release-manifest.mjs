@@ -26,26 +26,21 @@ import path from 'node:path'
  * overrides it, which is what lets the CI publish the artifact it actually
  * built without this file being edited for every release.
  */
-const VERSION = process.env.RELEASE_VERSION || '2.0.3'
+const VERSION = process.env.RELEASE_VERSION || '2.0.4'
 const RELEASE_DOWNLOAD_BASE = 'https://github.com/cn2-dev/open-verse-releases/releases/download'
 const RELEASE_NOTES =
-  'OPEN-VERSE Brand Splash, Google Sign-In & Windows Boot Fix\n\n' +
-  '- The real OPEN-VERSE brand artwork now opens the app: the welcome splash is the shipped\n' +
-  '  WELCOME TO OPEN-VERSE / THINK - SEARCH - EXECUTE emblem, centered on a deep midnight-navy\n' +
-  '  field with a quiet gateway status line (the drawn cyan-purple infinity emblem is gone)\n' +
-  '- A first run opens through the artwork and asks you to sign in with your own Google account\n' +
-  '  (OAuth 2.0 desktop client, PKCE, your real browser). The TASKS workspace stays out of reach\n' +
-  '  until the sign-in completes; a returning launch skips the gate and goes straight to TASKS\n' +
-  '- The boot splash can no longer lock the app: after 12 seconds the workspace opens and a\n' +
-  '  status banner says the gateway is still coming, with a retry\n' +
-  '- The returning launch names what it starts: the loading screen reads\n' +
-  '  INITIALIZING HERMES AGENT... while it brings up the gateway and your workspace\n' +
-  '- Windows boot fix: the local gateway is asked for a cold-start budget that fits the app\'s\n' +
-  '  own boot wait, so a slow start (plugin install, warmup, MCP reconcile) is no longer\n' +
-  '  reported as a failed gateway and the splash no longer freezes on it\n' +
-  '- Windows auto-update now installs silently\n' +
+  'OPEN-VERSE v2.0.4 - the Windows package wears its own name\n\n' +
+  '- The Windows installer now installs as OPEN-VERSE: the executable is OPEN-VERSE.exe,\n' +
+  '  and the Start menu and desktop entries are named OPEN-VERSE and carry the real\n' +
+  '  OPEN-VERSE artwork instead of the stock Electron icon\n' +
+  '- The package identity is checked while the build runs: a package whose product name,\n' +
+  '  app id, executable, shortcut name or Windows icon is not the OPEN-VERSE one refuses\n' +
+  '  to be built, so a mis-branded installer cannot ship\n' +
+  '- The splash names CN2 in every locale: the boot line reads INITIALIZING CN2...\n' +
+  '- The OpenCode pairing server (opencode_server) ships with the desktop: GET /health\n' +
+  '  and GET /pair are the endpoints the QR companion talks to\n' +
   `- Version bump to ${VERSION}\n\n` +
-  `Windows, macOS and Linux all ship v${VERSION}.\n` +
+  `Windows ships v${VERSION}; macOS, Linux and Android keep their v2.0.3 builds.\n` +
   'SHA256: see SHA256SUMS.txt'
 
 const dir = process.argv[2] || process.cwd()
@@ -79,9 +74,9 @@ function artifactVersion(file) {
 // so the manifest and the release have to agree on it.
 const assets = {
   windows: [`OPEN-VERSE-${VERSION}-win64-setup.exe`],
-  macos: [`OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.dmg'],
-  linux: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage'],
-  android: [`OPEN-VERSE-${VERSION}.apk`]
+  macos: [`OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.3-arm64.dmg', 'OPEN-VERSE-2.0.0-arm64.dmg'],
+  linux: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.3.AppImage', 'OPEN-VERSE-2.0.0.AppImage'],
+  android: [`OPEN-VERSE-${VERSION}.apk`, 'OPEN-VERSE-2.0.3.apk']
 }
 
 const platforms = {}

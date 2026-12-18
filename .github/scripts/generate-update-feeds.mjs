@@ -44,7 +44,7 @@ import path from 'node:path'
  * overrides it, which is what lets the CI publish the artifact it actually
  * built without this file being edited for every release.
  */
-const VERSION = process.env.RELEASE_VERSION || '2.0.3'
+const VERSION = process.env.RELEASE_VERSION || '2.0.4'
 const CHANNEL = 'stable'
 // electron-updater's default channel name. A client that does not pin one
 // asks for `latest.yml`; publishing it costs one file per platform.
@@ -53,12 +53,13 @@ const RELEASE_DOWNLOAD_BASE = 'https://github.com/cn2-dev/open-verse-releases/re
 
 // The suffix electron-updater appends to the channel name per platform:
 // none on Windows, `-mac` on macOS and `-linux` on Linux. The candidates are
-// ordered by preference: the first one is the artifact electron-updater
-// installs, and every one that is present ships in the feed.
+// ordered by preference: the first one that is present ships in the feed, and
+// a platform this release does not rebuild falls back to its last published
+// build (the 2.0.3 macOS and Linux artifacts here).
 const feeds = [
   { suffix: '', candidates: [`OPEN-VERSE-${VERSION}-win64-setup.exe`] },
-  { suffix: '-mac', candidates: [`OPEN-VERSE-${VERSION}-arm64.zip`, `OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'] },
-  { suffix: '-linux', candidates: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.0.AppImage'] }
+  { suffix: '-mac', candidates: [`OPEN-VERSE-${VERSION}-arm64.zip`, `OPEN-VERSE-${VERSION}-arm64.dmg`, 'OPEN-VERSE-2.0.3-arm64.zip', 'OPEN-VERSE-2.0.3-arm64.dmg', 'OPEN-VERSE-2.0.0-arm64.zip', 'OPEN-VERSE-2.0.0-arm64.dmg'] },
+  { suffix: '-linux', candidates: [`OPEN-VERSE-${VERSION}.AppImage`, 'OPEN-VERSE-2.0.3.AppImage', 'OPEN-VERSE-2.0.0.AppImage'] }
 ]
 
 const dir = process.argv[2] || process.cwd()
