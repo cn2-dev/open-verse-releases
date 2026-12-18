@@ -92,7 +92,13 @@ for (const [platform, candidates] of Object.entries(assets)) {
   }
   platforms[platform] = {
     url: `${RELEASE_DOWNLOAD_BASE}/v${version}/${file}`,
-    sha256: checksums[file] || null
+    sha256: checksums[file] || null,
+    // The version OF THE ARTIFACT this entry points at, which is not the
+    // manifest's version when this release does not rebuild that platform.
+    // A client that asks "is there a newer build for ME?" has to compare
+    // against this one: the desktop release's version would tell the mobile
+    // companion that an update it already runs is available.
+    version
   }
 }
 
